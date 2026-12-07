@@ -1,0 +1,595 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Expense Tracker</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #111;
+            color: white;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+            padding: 30px 10px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 360px;
+            background: #222;
+            padding: 15px;
+            border-radius: 10px;
+        }
+
+        h2 {
+            text-align: center;
+            font-size: 18px;
+            margin-bottom: 10px;
+        }
+
+        /* Summary cards */
+
+        .summary {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 10px;
+        }
+
+        .card {
+            flex: 1;
+            padding: 15px 5px;
+            text-align: center;
+            border-radius: 7px;
+            font-size: 11px;
+        }
+
+        .card p {
+            margin-bottom: 8px;
+        }
+
+        .card h3 {
+            font-size: 12px;
+            font-weight: normal;
+        }
+
+        .balance {
+            background: #087cf0;
+        }
+
+        .income {
+            background: #219e45;
+        }
+
+        .expense {
+            background: #dc3047;
+        }
+
+        /* Form */
+
+        form {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        input,
+        select {
+            width: 100%;
+            padding: 7px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            outline: none;
+            background: #fff;
+            color: #222;
+            font-size: 11px;
+            height: 24px;
+        }
+
+        input:focus,
+        select:focus {
+            border: 2px solid #087cf0;
+        }
+
+        .add-btn {
+            background: #ff9800;
+            color: white;
+            border: none;
+            padding: 7px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 11px;
+            margin-top: 1px;
+            height: 24px;
+        }
+
+        .add-btn:hover {
+            background: #e68900;
+        }
+
+        /* Filter buttons */
+
+        .filters {
+            display: flex;
+            gap: 5px;
+            margin: 10px 0;
+        }
+
+        .filter-btn {
+            flex: 1;
+            padding: 6px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 11px;
+            background: #eee;
+            color: #222;
+        }
+
+        .filter-btn.active {
+            background: #087cf0;
+            color: white;
+        }
+
+        /* Transaction list */
+
+        .transaction-list {
+            list-style: none;
+        }
+
+        .transaction {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #219e45;
+            padding: 8px;
+            border-radius: 6px;
+            margin-bottom: 7px;
+            font-size: 11px;
+        }
+
+        .transaction.expense-item {
+            background: #dc3047;
+        }
+
+        .transaction-details {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+            min-width: 0;
+        }
+
+        .transaction-title {
+            font-size: 12px;
+            overflow-wrap: anywhere;
+        }
+
+        .transaction-date {
+            font-size: 9px;
+            color: #ddd;
+        }
+
+        .transaction-right {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            white-space: nowrap;
+        }
+
+        .delete-btn {
+            background: transparent;
+            color: #fff;
+            border: none;
+            cursor: pointer;
+            font-size: 15px;
+        }
+
+        .delete-btn:hover {
+            color: #222;
+        }
+
+        .empty {
+            text-align: center;
+            color: #aaa;
+            font-size: 12px;
+            padding: 10px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+
+        <h2>Expense Tracker</h2>
+
+        <!-- Summary -->
+        <div class="summary">
+
+            <div class="card balance">
+                <p>Balance</p>
+                <h3 id="balance">₹5000</h3>
+            </div>
+
+            <div class="card income">
+                <p>Income</p>
+                <h3 id="income">₹5000</h3>
+            </div>
+
+            <div class="card expense">
+                <p>Expense</p>
+                <h3 id="expense">₹0</h3>
+            </div>
+
+        </div>
+
+        <!-- Transaction Form -->
+        <form id="expenseForm">
+
+            <input
+                type="text"
+                id="title"
+                placeholder="Title"
+                required
+            >
+
+            <input
+                type="number"
+                id="amount"
+                placeholder="Amount"
+                min="0.01"
+                step="0.01"
+                required
+            >
+
+            <select id="category" required>
+                <option value="">Category</option>
+                <option value="Food">Food</option>
+                <option value="Shopping">Shopping</option>
+                <option value="Travel">Travel</option>
+                <option value="Salary">Salary</option>
+                <option value="Freelance">Freelance</option>
+                <option value="Other">Other</option>
+            </select>
+
+            <select id="type" required>
+                <option value="">Type</option>
+                <option value="income">Income</option>
+                <option value="expense">Expense</option>
+            </select>
+
+            <input
+                type="date"
+                id="date"
+                required
+            >
+
+            <button type="submit" class="add-btn">
+                Add
+            </button>
+
+        </form>
+
+        <!-- Filters -->
+        <div class="filters">
+
+            <button class="filter-btn active" data-filter="all">
+                All
+            </button>
+
+            <button class="filter-btn" data-filter="income">
+                Income
+            </button>
+
+            <button class="filter-btn" data-filter="expense">
+                Expense
+            </button>
+
+        </div>
+
+        <!-- Transactions -->
+        <ul class="transaction-list" id="transactionList">
+        </ul>
+
+    </div>
+
+    <script>
+        // Get HTML elements
+
+        const form = document.getElementById("expenseForm");
+
+        const titleInput = document.getElementById("title");
+        const amountInput = document.getElementById("amount");
+        const categoryInput = document.getElementById("category");
+        const typeInput = document.getElementById("type");
+        const dateInput = document.getElementById("date");
+
+        const balanceElement = document.getElementById("balance");
+        const incomeElement = document.getElementById("income");
+        const expenseElement = document.getElementById("expense");
+
+        const transactionList =
+            document.getElementById("transactionList");
+
+        const filterButtons =
+            document.querySelectorAll(".filter-btn");
+
+
+        // Initial balance
+
+        const initialBalance = 5000;
+
+
+        // Load transactions from localStorage
+
+        let transactions =
+            JSON.parse(localStorage.getItem("transactions")) || [];
+
+        let currentFilter = "all";
+
+
+        // Set today's date automatically
+
+        dateInput.value = new Date().toLocaleDateString(
+            "en-CA"
+        );
+
+
+        // Format amount in Indian Rupees
+
+        function formatMoney(amount) {
+            return "₹" + amount.toLocaleString("en-IN", {
+                maximumFractionDigits: 2
+            });
+        }
+
+
+        // Add a new transaction
+
+        form.addEventListener("submit", function(event) {
+
+            event.preventDefault();
+
+            const title = titleInput.value.trim();
+            const amount = Number(amountInput.value);
+            const category = categoryInput.value;
+            const type = typeInput.value;
+            const date = dateInput.value;
+
+            if (
+                title === "" ||
+                amount <= 0 ||
+                !category ||
+                !type ||
+                !date
+            ) {
+                alert("Please enter valid transaction details!");
+                return;
+            }
+
+            const transaction = {
+                id: Date.now(),
+                title: title,
+                amount: amount,
+                category: category,
+                type: type,
+                date: date
+            };
+
+            transactions.unshift(transaction);
+
+            saveTransactions();
+
+            form.reset();
+
+            dateInput.value = new Date().toLocaleDateString(
+                "en-CA"
+            );
+
+        });
+
+
+        // Save transactions
+
+        function saveTransactions() {
+
+            localStorage.setItem(
+                "transactions",
+                JSON.stringify(transactions)
+            );
+
+            updateSummary();
+
+            renderTransactions();
+        }
+
+
+        // Update balance, income and expense
+
+        function updateSummary() {
+
+            let totalIncome = 0;
+            let totalExpense = 0;
+
+            transactions.forEach(function(transaction) {
+
+                if (transaction.type === "income") {
+                    totalIncome += transaction.amount;
+                } else {
+                    totalExpense += transaction.amount;
+                }
+
+            });
+
+            const balance =
+                initialBalance + totalIncome - totalExpense;
+
+            balanceElement.textContent = formatMoney(balance);
+
+            incomeElement.textContent =
+                formatMoney(initialBalance + totalIncome);
+
+            expenseElement.textContent =
+                formatMoney(totalExpense);
+        }
+
+
+        // Display transactions
+
+        function renderTransactions() {
+
+            transactionList.innerHTML = "";
+
+            const filteredTransactions = transactions.filter(
+                function(transaction) {
+
+                    if (currentFilter === "all") {
+                        return true;
+                    }
+
+                    return transaction.type === currentFilter;
+                }
+            );
+
+            if (filteredTransactions.length === 0) {
+
+                transactionList.innerHTML =
+                    '<li class="empty">No transactions found</li>';
+
+                return;
+            }
+
+            filteredTransactions.forEach(function(transaction) {
+
+                const li = document.createElement("li");
+
+                li.className = "transaction";
+
+                if (transaction.type === "expense") {
+                    li.classList.add("expense-item");
+                }
+
+                const sign =
+                    transaction.type === "income" ? "+" : "-";
+
+                const formattedDate = new Date(
+                    transaction.date + "T00:00:00"
+                ).toLocaleDateString("en-CA");
+
+                li.innerHTML = `
+                    <div class="transaction-details">
+
+                        <span class="transaction-title">
+                            ${escapeHTML(transaction.title)}
+                            (${escapeHTML(transaction.category)})
+                        </span>
+
+                        <span class="transaction-date">
+                            ${formattedDate}
+                        </span>
+
+                    </div>
+
+                    <div class="transaction-right">
+
+                        <span>
+                            ${sign}${formatMoney(transaction.amount)}
+                        </span>
+
+                        <button
+                            class="delete-btn"
+                            data-id="${transaction.id}"
+                            aria-label="Delete transaction"
+                        >
+                            ×
+                        </button>
+
+                    </div>
+                `;
+
+                transactionList.appendChild(li);
+
+            });
+        }
+
+
+        // Prevent HTML injection in user-entered titles
+
+        function escapeHTML(value) {
+
+            return String(value).replace(/[&<>"']/g, function(char) {
+
+                const entities = {
+                    "&": "&amp;",
+                    "<": "&lt;",
+                    ">": "&gt;",
+                    '"': "&quot;",
+                    "'": "&#39;"
+                };
+
+                return entities[char];
+            });
+        }
+
+
+        // Delete a transaction
+
+        transactionList.addEventListener("click", function(event) {
+
+            if (event.target.classList.contains("delete-btn")) {
+
+                const id = Number(event.target.dataset.id);
+
+                transactions = transactions.filter(
+                    function(transaction) {
+                        return transaction.id !== id;
+                    }
+                );
+
+                saveTransactions();
+            }
+
+        });
+
+
+        // Filter transactions
+
+        filterButtons.forEach(function(button) {
+
+            button.addEventListener("click", function() {
+
+                currentFilter = button.dataset.filter;
+
+                filterButtons.forEach(function(btn) {
+                    btn.classList.remove("active");
+                });
+
+                button.classList.add("active");
+
+                renderTransactions();
+
+            });
+
+        });
+
+
+        // Display saved data when page opens
+
+        updateSummary();
+
+        renderTransactions();
+
+    </script>
+
+</body>
+</html>
